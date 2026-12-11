@@ -1,3 +1,5 @@
+import pandas as pd
+
 from .._utils import groupby_apply
 from ..doctools import document
 from ..mapping.aes import ALL_AESTHETICS
@@ -62,6 +64,15 @@ class stat_sum(stat):
         # 'n', and the proportions 'prop' per group
         s: set[str] = set(data.columns) & ALL_AESTHETICS
         by = list(s.difference(["weight"]))
-        counts = groupby_apply(data, by, count)
+        # Keep the rows with a missing value in an aesthetic that is not
+        # required, e.g. colour. Like geom_point, the scale maps them to
+        # its na_value. The default groupby would silently drop them.
+        counts = pd.concat(
+            [
+                count(df)
+                for _, df in data.groupby(by, dropna=False, observed=True)
+            ],
+            ignore_index=True,
+        )
         counts = groupby_apply(counts, "group", ave)
         return counts

@@ -313,6 +313,12 @@ title: Changelog
   ggplot2. It used the `scipy.stats.mstats.mquantiles` defaults, which placed
   the line differently, most visibly for small samples.
 
+- [](:class:`~plotnine.geom_count`) / [](:class:`~plotnine.stat_sum`) no longer
+  drop rows that have a missing value in a non-position aesthetic, e.g. `color`.
+  The rows are counted and drawn with the `na_value` of the scale, as
+  [](:class:`~plotnine.geom_point`) draws them. The dropped rows also left the
+  `prop` values out of step with the data.
+
 ### Enhancements
 
 - The `factor` function available when evaluating expressions in
