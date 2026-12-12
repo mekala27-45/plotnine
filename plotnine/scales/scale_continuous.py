@@ -512,6 +512,10 @@ class scale_continuous(
         if breaks is None:
             breaks = self.get_breaks()
 
+        # Match breaks to the user's labels in transformed space.
+        # The inverse of a transformed value may not be exactly the
+        # original value e.g. sqrt(2)**2 != 2.
+        tbreaks = list(breaks)
         breaks = self.inverse(breaks)
         labels: Sequence[str]
 
@@ -522,9 +526,12 @@ class scale_continuous(
         elif callable(self.labels):
             labels = self.labels(breaks)
         elif isinstance(self.labels, dict):
+            tlabels = dict(
+                zip(self.transform(list(self.labels)), self.labels.values())
+            )
             labels = [
-                str(self.labels[b]) if b in self.labels else str(b)
-                for b in breaks
+                str(tlabels[tb]) if tb in tlabels else str(b)
+                for tb, b in zip(tbreaks, breaks)
             ]
         else:
             # When user sets breaks and labels of equal size,
@@ -539,10 +546,10 @@ class scale_continuous(
                 and isinstance(self.breaks, Sized)
                 and len(labels) == len(self.breaks)
             ):
-                _wanted_breaks = set(breaks)
+                _wanted_breaks = set(tbreaks)
                 labels = [
                     l
-                    for l, b in zip(labels, self.breaks)
+                    for l, b in zip(labels, self.transform(self.breaks))
                     if b in _wanted_breaks
                 ]
 

@@ -812,6 +812,26 @@ def test_breaks_and_labels_outside_of_limits():
         assert p == "breaks_and_labels_outside_of_limits"
 
 
+def test_labels_match_breaks_of_transformed_scale():
+    # sqrt(2)**2 and sqrt(3)**2 are not exactly 2 and 3, so the breaks
+    # must not be matched to the labels after an inverse transform.
+    sc = scale_xy.scale_x_sqrt(
+        limits=(1, 3),
+        breaks=[1, 2, 3, 4],
+        labels=["one", "two", "three", "four"],
+    )
+    breaks = sc.get_bounded_breaks()
+    assert list(sc.get_labels(breaks)) == ["one", "two", "three"]
+
+    sc = scale_xy.scale_x_sqrt(
+        limits=(1, 3),
+        breaks=[1, 2, 3],
+        labels={1: "one", 2: "two", 3: "three"},
+    )
+    breaks = sc.get_bounded_breaks()
+    assert list(sc.get_labels(breaks)) == ["one", "two", "three"]
+
+
 def test_changing_scale_transform():
     # No warning
     with warnings.catch_warnings(record=True) as record:

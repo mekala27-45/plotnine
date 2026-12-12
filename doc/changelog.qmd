@@ -188,6 +188,12 @@ title: Changelog
 
 ### Bug Fixes
 
+- On a transformed continuous scale (e.g.
+  [](:class:`~plotnine.scale_x_sqrt`)), `labels` given as a list or a dict
+  now match their `breaks`. Previously, a list of labels with some breaks
+  outside the limits raised "Breaks and labels are different lengths", and a
+  dict of labels showed values like `2.0000000000000004` instead of the label.
+
 - plotnine no longer passes `inplace=True` to the pandas `DataFrame`
   methods that pandas 3.2 deprecates it for (PDEP-8), so plots no longer emit
   `Pandas4Warning`.
