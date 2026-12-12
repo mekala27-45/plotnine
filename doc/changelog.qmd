@@ -313,6 +313,12 @@ title: Changelog
   ggplot2. It used the `scipy.stats.mstats.mquantiles` defaults, which placed
   the line differently, most visibly for small samples.
 
+- [](:class:`~plotnine.position_stack`) and
+  [](:class:`~plotnine.position_fill`) now apply `vjust` to negative values
+  from the start of each stacked interval to its end, like ggplot2. The
+  default `vjust=1` previously put a stacked negative point or label at the
+  inner end of its interval, e.g. at `y=0` for the first negative value.
+
 ### Enhancements
 
 - The `factor` function available when evaluating expressions in

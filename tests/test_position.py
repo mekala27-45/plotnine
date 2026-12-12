@@ -101,6 +101,22 @@ def test_stack_negative():
     assert p == "stack-negative"
 
 
+def test_stack_negative_vjust():
+    # For negative values, vjust runs from the start of each stacked
+    # interval (nearest 0) to its end, as it does for positive values.
+    data = pd.DataFrame({"x": [1, 1, 2, 2], "y": [-1, -2, 1, 2]})
+
+    p = ggplot(data, aes("x", "y")) + geom_point(position="stack")
+    out = p.build().layers[0].data.sort_values(["x", "ymax"])
+    assert list(out["y"]) == [-3, -1, 1, 3]
+
+    p = ggplot(data, aes("x", "y")) + geom_point(
+        position=position_stack(vjust=0.25)
+    )
+    out = p.build().layers[0].data.sort_values(["x", "ymax"])
+    assert list(out["y"]) == [-1.5, -0.25, 0.25, 1.5]
+
+
 def test_stack_non_linear_scale():
     data = pd.DataFrame(
         {

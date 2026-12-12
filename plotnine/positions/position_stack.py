@@ -130,8 +130,9 @@ class position_stack(position):
 
         data["ymin"] = np.min([heights[:-1], heights[1:]], axis=0)
         data["ymax"] = np.max([heights[:-1], heights[1:]], axis=0)
-        # less intuitive than (ymin + vjust(ymax-ymin)), but
-        # this way avoids subtracting numbers of potentially
-        # similar precision
-        data["y"] = (1 - vjust) * data["ymin"] + vjust * data["ymax"]
+        # Interpolate from the start to the end of each stacked
+        # interval. For negative values the end is below the start,
+        # so we cannot use ymin & ymax. This also avoids subtracting
+        # numbers of potentially similar precision.
+        data["y"] = (1 - vjust) * heights[:-1] + vjust * heights[1:]
         return data
