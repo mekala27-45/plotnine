@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+import scipy.stats as stats
 import statsmodels.api as sm
 
 from plotnine import (
@@ -203,6 +204,25 @@ def test_sorts_by_x():
     p = ggplot(data, aes("x", "y")) + geom_smooth(stat="identity")
 
     assert p == "sorts_by_x"
+
+
+def test_mavg_values():
+    # A moving average with window k has its first value at the k-th x,
+    # and the interval is centred on the average at the same x.
+    data = pd.DataFrame({"x": range(1, 9), "y": [1, 3, 2, 5, 4, 7, 6, 9]})
+    p = ggplot(data, aes("x", "y")) + geom_smooth(
+        method="mavg", method_args={"window": 3}
+    )
+    out = p.layer_data()
+    y = data["y"].rolling(3).mean().to_numpy()[2:]
+    sd = data["y"].rolling(3).std().to_numpy()[2:]
+    delta = stats.t.ppf(0.975, 8 - 3) * sd
+
+    np.testing.assert_array_equal(out["x"], range(3, 9))
+    np.testing.assert_allclose(out["y"], y)
+    np.testing.assert_allclose(out["ymin"], y - delta)
+    np.testing.assert_allclose(out["ymax"], y + delta)
+    np.testing.assert_allclose(out["y"].iloc[0], 2)
 
 
 def test_legend_fill_ratio():

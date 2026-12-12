@@ -410,14 +410,14 @@ def mavg(data, xseq, params) -> pd.DataFrame:
     window = params["method_args"]["window"]
 
     # The first average comes after the full window size
-    # has been swept over
+    # has been swept over, i.e. at position window - 1
+    start = max(window - 1, 0)
     rolling = data["y"].rolling(**params["method_args"])
-    y = rolling.mean()[window:]
+    y = rolling.mean().to_numpy()[start:]
     n = len(data)
-    stderr = rolling.std()[window:]
-    x = data["x"][window:]
+    stderr = rolling.std().to_numpy()[start:]
+    x = data["x"].to_numpy()[start:]
     data = pd.DataFrame({"x": x, "y": y})
-    data = data.reset_index(drop=True)
 
     if params["se"]:
         dof = n - window  # Original - Used
