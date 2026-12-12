@@ -64,6 +64,23 @@ def test_scale_transformed_breaks():
     np.testing.assert_allclose(out2.xmin, np.sqrt([1, 2.5]))
 
 
+def test_values_on_breaks_closed_side():
+    # Values that lie on the breaks should go into the bin on the
+    # closed side, even when the computed breaks have roundoff errors
+    x = np.round(np.arange(21) * 0.3, 10)
+    data = pd.DataFrame({"x": x})
+
+    p = ggplot(data, aes("x")) + geom_histogram(binwidth=0.3, boundary=0)
+    out = p.layer_data()
+    assert out["count"].tolist() == [2] + [1] * 19
+
+    p = ggplot(data, aes("x")) + geom_histogram(
+        binwidth=0.3, boundary=0, closed="left"
+    )
+    out = p.layer_data()
+    assert out["count"].tolist() == [1] * 19 + [2]
+
+
 def test_stat_count_int():
     data = pd.DataFrame({"x": ["a", "b"], "weight": [1, 2]})
 

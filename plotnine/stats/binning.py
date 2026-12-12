@@ -170,9 +170,20 @@ def assign_bins(
         weight = np.array(list(weight))
         weight[np.isnan(weight)] = 0
 
+    # Fuzz the breaks (as R's hist and ggplot2 do) so that values
+    # that lie on a break are not put in the wrong bin because of
+    # floating point roundoff in the computed breaks.
+    breaks = np.asarray(breaks, dtype=float)
+    diffs = np.diff(breaks[np.isfinite(breaks)])
+    fuzz = 1e-08 * np.median(diffs) if len(diffs) else np.nan
+    if not np.isfinite(fuzz):
+        fuzz = np.finfo(float).eps * 1e3
+    fuzzes = np.full(len(breaks), fuzz if right else -fuzz)
+    fuzzes[0 if right else -1] *= -1
+
     bin_idx = pd.cut(
         x,
-        bins=breaks,  # type: ignore
+        bins=breaks + fuzzes,  # type: ignore
         labels=False,
         right=right,
         include_lowest=True,
