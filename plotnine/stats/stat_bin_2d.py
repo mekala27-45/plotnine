@@ -107,22 +107,19 @@ class stat_bin_2d(stat):
             bins=xbreaks,  # pyright: ignore
             labels=False,
             right=True,
+            include_lowest=True,
         )
         ybins = pd.cut(
             y,
             bins=ybreaks,  # pyright: ignore
             labels=False,
             right=True,
+            include_lowest=True,
         )
 
         # Remove the spurious points
         xbins = xbins[:-2]
         ybins = ybins[:-2]
-
-        # Because we are graphing, we want to see equal breaks
-        # The original breaks have an extra room to the left
-        ybreaks[0] -= np.diff(np.diff(ybreaks))[0]
-        xbreaks[0] -= np.diff(np.diff(xbreaks))[0]
 
         bins_grid_long = pd.DataFrame(
             {

@@ -36,3 +36,16 @@ def test_scale_transformed_breaks():
     out2 = (p + scale_x_log10()).layer_data()
     np.testing.assert_allclose(out1.xmax, [50, 500])
     np.testing.assert_allclose(out2.xmax, np.log10([50, 500]))
+
+
+def test_user_breaks():
+    # Points on the lowest break belong to the first bin and the
+    # bins should start exactly at the given breaks
+    data = pd.DataFrame({"x": [0, 0.5, 2, 5, 9], "y": [0, 0.5, 2, 5, 9]})
+    breaks = [0, 1, 3, 10]
+    p = ggplot(data, aes("x", "y")) + geom_bin_2d(breaks=breaks)
+    out = p.layer_data()
+    np.testing.assert_allclose(out.xmin, [0, 1, 3])
+    np.testing.assert_allclose(out.ymin, [0, 1, 3])
+    np.testing.assert_allclose(out["count"], [2, 1, 2])
+    assert out["count"].sum() == len(data)
