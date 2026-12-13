@@ -48,9 +48,9 @@ class position_jitter(position):
     def setup_params(self, data):
         params = deepcopy(self.params)
         if params["width"] is None:
-            params["width"] = resolution(data["x"]) * 0.4
+            params["width"] = resolution(data["x"], zero=False) * 0.4
         if params["height"] is None:
-            params["height"] = resolution(data["y"]) * 0.4
+            params["height"] = resolution(data["y"], zero=False) * 0.4
         params["random_state"] = normalise_random_state(params["random_state"])
         return params
 

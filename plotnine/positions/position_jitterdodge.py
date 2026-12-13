@@ -59,7 +59,7 @@ class position_jitterdodge(position):
         params["random_state"] = normalise_random_state(params["random_state"])
         width = params["jitter_width"]
         if width is None:
-            width = resolution(data["x"]) * 0.4
+            width = resolution(data["x"], zero=False) * 0.4
 
         # Adjust the x transformation based on the number
         # of dodge variables

@@ -68,6 +68,27 @@ def test_jitter():
         geom_jitter(position=position_jitter(), width=0.1)
 
 
+def test_jitter_default_amount_ignores_zero():
+    # The default jitter is 0.4 of the spacing between the values.
+    # Shifting the data must not change it, so zero must not be
+    # counted as one of the values.
+    x = np.array([0.5, 1.5, 2.5])
+    y = np.array([-1.0, 1.0, 3.0])
+    for shift in (0, 100):
+        data = pd.DataFrame(
+            {"x": x + shift, "y": y + shift, "fill": list("abc")}
+        )
+
+        params = position_jitter().setup_params(data)
+        assert params["width"] == pytest.approx(0.4)
+        assert params["height"] == pytest.approx(0.8)
+
+        data["fill"] = pd.Categorical(data["fill"])
+        params = position_jitterdodge().setup_params(data)
+        # 0.4 of the resolution, shared among 3 dodge levels + 2
+        assert params["jitter_width"] == pytest.approx(0.4 / 5)
+
+
 def test_nudge():
     p = (
         ggplot(data1, aes("x", "y"))

@@ -291,6 +291,12 @@ title: Changelog
   `random_state` seed. They previously selected NumPy's global random state,
   so results depended on other random draws.
 
+- [](:class:`~plotnine.position_jitter`) and
+  [](:class:`~plotnine.position_jitterdodge`) no longer count `0` as a data
+  value when they compute the default jitter amount, like ggplot2. The
+  amount now depends only on the spacing of the data. For example, values at
+  `0.5, 1.5, 2.5` previously got half the jitter of values at `1, 2, 3`.
+
 - Broadcasting a layer to every plot in a composition with `&` or `*` now
   gives each target plot an independent copy. Changes made while drawing one
   plot no longer affect the layer in another plot.
