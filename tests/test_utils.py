@@ -6,6 +6,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
+from plotnine import aes, geom_col, ggplot
 from plotnine._utils import (
     _margins,
     add_margins,
@@ -14,6 +15,7 @@ from plotnine._utils import (
     ninteraction,
     pivot_apply,
     remove_missing,
+    resolution,
     uniquecols,
 )
 from plotnine.data import mtcars
@@ -264,3 +266,16 @@ def test_pivot_apply():
     assert res1.index.tolist() == list("abc")
     assert res1.index.name == "id"
     assert (res1 + res2 == [12, 24, 36]).all()
+
+
+def test_resolution_ignores_missing_values():
+    x = np.array([0.5, 1, 1.5, np.nan])
+    assert resolution(x, False) == 0.5
+    assert resolution(np.array([10, 25, np.nan]), False) == 15
+    assert resolution(np.array([np.nan, np.nan])) == 1
+
+    # A missing x should not change the default width of the bars
+    df = pd.DataFrame({"x": x, "y": [1, 2, 3, 4]})
+    data = (ggplot(df, aes("x", "y")) + geom_col()).layer_data()
+    width = data["xmax"] - data["xmin"]
+    assert np.allclose(width, 0.5 * 0.9)

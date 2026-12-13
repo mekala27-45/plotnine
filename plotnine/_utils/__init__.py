@@ -944,10 +944,15 @@ def resolution(x, zero=True):
 
     x = np.asarray(x)
 
+    # Missing values have no position, so they do not count
+    x = x[~pd.isna(x)]
+
     # (unsigned) integers or an effective range of zero
-    _x = x[~pd.isna(x)]
-    _x = (x.min(), x.max())
-    if x.dtype.kind in ("i", "u") or zero_range(_x):
+    if (
+        x.dtype.kind in ("i", "u")
+        or len(x) == 0
+        or zero_range((x.min(), x.max()))
+    ):
         return 1
 
     x = np.unique(x)

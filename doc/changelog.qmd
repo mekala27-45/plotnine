@@ -313,6 +313,12 @@ title: Changelog
   ggplot2. It used the `scipy.stats.mstats.mquantiles` defaults, which placed
   the line differently, most visibly for small samples.
 
+- A missing value in `x` or `y` no longer changes the default width or height
+  of bars, tiles, boxes and other geoms, or the default jitter amount. The
+  resolution of the data fell back to 1 whenever a value was missing, so
+  bars on data spaced by less than 1 overlapped and bars on data spaced by
+  more than 1 were too narrow.
+
 ### Enhancements
 
 - The `factor` function available when evaluating expressions in
