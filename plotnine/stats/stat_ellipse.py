@@ -94,7 +94,8 @@ class stat_ellipse(stat):
         else:
             radius = np.sqrt(dfn * stats.f.ppf(level, dfn, dfd))
 
-        space = np.linspace(0, 2 * np.pi, segments)
+        # segments + 1 points make a closed path with `segments` segments
+        space = np.arange(segments + 1) * 2 * np.pi / segments
 
         # Catesian coordinates
         unit_circle = np.column_stack([np.cos(space), np.sin(space)])

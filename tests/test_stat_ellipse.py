@@ -26,6 +26,33 @@ def test_ellipse():
     assert p == "ellipse"
 
 
+def test_ellipse_segments():
+    # A closed path with `segments` segments has segments + 1 points,
+    # as in ggplot2. For a circle of radius 1 and 4 segments, the
+    # points are the 4 compass points with the first one repeated.
+    p = ggplot(data, aes("x", "y")) + stat_ellipse(
+        type="euclid", level=1, segments=4
+    )
+    ldata = p.layer_data()
+    xy = ldata[["x", "y"]].to_numpy()
+    cx, cy = data["x"].mean(), data["y"].mean()
+    expected = [
+        [cx + 1, cy],
+        [cx, cy + 1],
+        [cx - 1, cy],
+        [cx, cy - 1],
+        [cx + 1, cy],
+    ]
+
+    assert len(ldata) == 5
+    npt.assert_allclose(xy[0], xy[-1], atol=1e-12)
+    npt.assert_allclose(xy, expected, atol=1e-12)
+
+    # Default segments
+    p = ggplot(data, aes("x", "y")) + stat_ellipse()
+    assert len(p.layer_data()) == 52
+
+
 def test_cov_trob_2d():
     x = np.array(data[["x", "y"]])
     res = cov_trob(x, cor=True)
