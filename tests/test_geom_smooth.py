@@ -290,3 +290,27 @@ class TestFormula:
             method="gls", formula="y ~ np.sin(x)", fill="red", se=True
         )
         assert p == "gls_formula"
+
+
+@pytest.mark.filterwarnings("ignore:Negative binomial dispersion")
+@pytest.mark.parametrize(
+    "family, sm_family",
+    [
+        ("inverseGaussian", sm.families.InverseGaussian),
+        ("negativeBinomial", sm.families.NegativeBinomial),
+        ("NegativeBinomial", sm.families.NegativeBinomial),
+        ("Poisson", sm.families.Poisson),
+    ],
+)
+def test_glm_family_name(family, sm_family):
+    # The family name is matched without regard to case
+    data = linear_data_gtz
+    p = ggplot(data, aes("x", "y_noisy")) + stat_smooth(
+        method="glm", method_args={"family": family}, se=False
+    )
+    out = p.layer_data()
+
+    X = sm.add_constant(data["x"])
+    model = sm.GLM(data["y_noisy"], X, family=sm_family()).fit()
+    expected = model.predict(sm.add_constant(out["x"]))
+    np.testing.assert_allclose(out["y"], expected)

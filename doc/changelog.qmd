@@ -254,6 +254,12 @@ title: Changelog
   [](:class:`~plotnine.geom_quantile`) accepts `arrow`, and
   [](:class:`~plotnine.geom_histogram`) accepts `just` and `width`.
 
+- [](:class:`~plotnine.stat_smooth`) with `method="glm"` now accepts the
+  `"inverseGaussian"` and `"negativeBinomial"` family names, in any letter
+  case. The lookup lowercased the name but these two keys were mixed case,
+  so they always raised "GLM family should be one of ...", even though the
+  error listed them.
+
 - Fixed [](:class:`~plotnine.geom_smooth`) / [](:class:`~plotnine.stat_smooth`) when using a linear model via "lm" with weights for the model to do a weighted regression. This bug did not affect the formula API of the linear model. ({{< issue 1005 >}})
 
 - Fixed rendering of SVGs in jupyter notebooks.

@@ -613,8 +613,9 @@ def _glm_family(family: str) -> sm.families.Family:
         "poisson": sm.families.Poisson,
         "tweedie": sm.families.Tweedie,
     }
+    lookup_lower = {k.lower(): v for k, v in lookup.items()}
     try:
-        return lookup[family.lower()](link=None)  # pyright: ignore
+        return lookup_lower[family.lower()](link=None)  # pyright: ignore
     except KeyError as err:
         msg = f"GLM family should be one of {tuple(lookup)}"
         raise ValueError(msg) from err
