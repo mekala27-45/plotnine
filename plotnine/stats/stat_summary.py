@@ -20,6 +20,7 @@ def bootstrap_statistics(
     Default parameters taken from
     R's Hmisc smean.cl.boot
     """
+    random_state = normalise_random_state(random_state)
     if random_state is None:
         random_state = np.random
 

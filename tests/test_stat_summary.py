@@ -22,6 +22,22 @@ def test_mean_cl_boot():
     assert p == "mean_cl_boot"
 
 
+def test_mean_cl_boot_integer_random_state():
+    from plotnine.stats.stat_summary import mean_cl_boot
+
+    s = pd.Series([1.0, 2, 3, 4, 5, 6])
+    res = mean_cl_boot(s, random_state=42)
+    expected = mean_cl_boot(s, random_state=np.random.RandomState(42))
+    pd.testing.assert_frame_equal(res, expected)
+
+    # An integer seed in fun_args also reaches the function
+    p = ggplot(data, aes("x", "y")) + stat_summary(
+        fun_data="mean_cl_boot", fun_args={"random_state": 42}
+    )
+    out = p.layer_data()
+    assert out[["ymin", "ymax"]].notna().all(axis=None)
+
+
 def test_mean_cl_normal():
     p = ggplot(data, aes("x", "y")) + stat_summary(
         fun_data="mean_cl_normal", size=2

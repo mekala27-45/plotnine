@@ -295,6 +295,11 @@ title: Changelog
   gives each target plot an independent copy. Changes made while drawing one
   plot no longer affect the layer in another plot.
 
+- `mean_cl_boot`, the default summary function of
+  [](:class:`~plotnine.stat_summary`), now accepts an integer `random_state`
+  seed, as documented. Passing one directly or through `fun_args` raised an
+  `AttributeError`.
+
 - [](:class:`~plotnine.geom_path`) and the geoms and stats that draw with it,
   e.g. [](:class:`~plotnine.stat_ecdf`) and
   [](:class:`~plotnine.geom_freqpoly`), no longer raise a `KeyError` when the
