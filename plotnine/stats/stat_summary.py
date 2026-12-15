@@ -30,11 +30,14 @@ def bootstrap_statistics(
     else:
         inds = random_state.randint(0, len(series), size=size)
     samples = series.to_numpy()[inds]
-    means = np.sort(statistic(samples, axis=1))
+    means = statistic(samples, axis=1)
+    # Same equal-tailed percentile interval as R's Hmisc smean.cl.boot,
+    # i.e. quantile(means, c(alpha/2, 1 - alpha/2))
+    ymin, ymax = np.quantile(means, [alpha / 2, 1 - alpha / 2])
     return pd.DataFrame(
         {
-            "ymin": means[int((alpha / 2) * n_samples)],
-            "ymax": means[int((1 - alpha / 2) * n_samples)],
+            "ymin": ymin,
+            "ymax": ymax,
             "y": [statistic(series)],
         }
     )

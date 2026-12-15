@@ -78,3 +78,24 @@ def test_stat_summary_raises_on_invalid_parameters():
         geom_point(stat_summary(funy=np.mean))
     with pytest.raises(TypeError):
         geom_point(stat_summary(does_not_exist=1))
+
+
+def test_mean_cl_boot_interval_is_equal_tailed():
+    from plotnine.stats.stat_summary import bootstrap_statistics
+
+    # A statistic whose bootstrap distribution is 0, 1, ..., n-1, so the
+    # equal-tailed interval must be symmetric about the median rank.
+    def statistic(a, axis=None):
+        return np.arange(len(a), dtype=float) if axis == 1 else 0.0
+
+    s = pd.Series([1.0, 2.0, 3.0])
+    res = bootstrap_statistics(s, statistic, n_samples=1000)
+    np.testing.assert_allclose(res["ymin"], np.quantile(range(1000), 0.025))
+    np.testing.assert_allclose(res["ymax"], np.quantile(range(1000), 0.975))
+
+    # A 100% interval spans all the bootstrap means
+    res = bootstrap_statistics(
+        s, statistic, n_samples=1000, confidence_interval=1
+    )
+    assert res.loc[0, "ymin"] == 0
+    assert res.loc[0, "ymax"] == 999

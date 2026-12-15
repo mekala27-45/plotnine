@@ -240,6 +240,11 @@ title: Changelog
   log tick positions were transformed twice, which misplaced or removed ticks,
   and stripes raised an error.
 
+- [](:class:`~plotnine.stat_summary`) with `fun_data="mean_cl_boot"` (the
+  default) now takes the interval from the quantiles of the bootstrap means,
+  like R's Hmisc `smean.cl.boot`. The upper limit was one rank too high, and
+  `confidence_interval=1` raised an `IndexError`.
+
 - The space between facet panels now accounts for the margins of the axis
   text, so with free scales large margins no longer push the tick labels
   into the neighbouring panel.
