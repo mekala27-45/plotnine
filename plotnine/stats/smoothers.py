@@ -278,6 +278,10 @@ def glm(data, xseq, params) -> pd.DataFrame:
     if isinstance(family := init_kwargs.get("family"), str):
         init_kwargs["family"] = _glm_family(family)
 
+    # The prior weights of R's glm are the var_weights of statsmodels
+    if "weight" in data:
+        init_kwargs.setdefault("var_weights", data["weight"])
+
     model = sm.GLM(data["y"], X, **init_kwargs)
     results = model.fit(**fit_kwargs)
 
@@ -307,6 +311,10 @@ def glm_formula(data, xseq, params):
 
     if isinstance(family := init_kwargs.get("family"), str):
         init_kwargs["family"] = _glm_family(family)
+
+    # The prior weights of R's glm are the var_weights of statsmodels
+    if "weight" in data:
+        init_kwargs.setdefault("var_weights", data["weight"])
 
     model = smf.glm(params["formula"], data, eval_env=eval_env, **init_kwargs)
     results = model.fit(**fit_kwargs)

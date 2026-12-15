@@ -239,6 +239,26 @@ def test_init_and_fit_kwargs():
     assert p == "init_and_fit_kwargs"
 
 
+@pytest.mark.parametrize("formula", [None, "y ~ x"])
+def test_glm_weights(formula):
+    # A gaussian glm with prior weights is a weighted least squares fit
+    data = pd.DataFrame(
+        {
+            "x": [1, 2, 3, 4, 5, 6],
+            "y": [1, 2, 3, 4, 5, 20],
+            "w": [1, 1, 1, 1, 1, 100],
+        }
+    )
+    p = ggplot(data, aes("x", "y", weight="w"))
+    kwargs = {"formula": formula, "se": False}
+    glm_data = (p + stat_smooth(method="glm", **kwargs)).build()
+    lm_data = (p + stat_smooth(method="lm", **kwargs)).build()
+
+    glm_y = glm_data.layers[0].data["y"]
+    lm_y = lm_data.layers[0].data["y"]
+    np.testing.assert_allclose(glm_y, lm_y)
+
+
 n = 100
 random_state = np.random.RandomState(123)
 mu = 0
