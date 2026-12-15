@@ -417,21 +417,54 @@ def test_discrete_xy_scale_drop_limits():
 def test_setting_limits_transformed():
     lst = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
+    # A scale is trained on the transformed data
     s = scale_y_continuous(trans="log10")
-    s.train(lst)
-    assert s.final_limits == (1, 10)
+    s.train(s.transform(lst))
+    assert s.final_limits == (np.log10(1), np.log10(10))
 
     s = scale_y_continuous(trans="log10", limits=[2, 7])
-    s.train(lst)
+    s.train(s.transform(lst))
     assert s.final_limits == (np.log10(2), np.log10(7))
 
     s = scale_y_continuous(trans="log10", limits=[2, None])
-    s.train(lst)
+    s.train(s.transform(lst))
     assert s.final_limits == (np.log10(2), np.log10(10))
 
     s = scale_y_continuous(trans="log10", limits=[None, 7])
-    s.train(lst)
+    s.train(s.transform(lst))
     assert s.final_limits == (np.log10(1), np.log10(7))
+
+
+def test_partial_limits_transformed_scale_in_plot():
+    # A None limit falls back to the range of the data, which the
+    # scale holds in transformed space.
+    def data_limits(p):
+        sc = p.build().layout.panel_scales_x[0]
+        return sc.inverse(sc.final_limits)
+
+    data = pd.DataFrame({"x": [10, 100], "y": [1, 2]})
+    p = ggplot(data, aes("x", "y")) + geom_point()
+
+    limits = data_limits(p + scale_x_log10(limits=(None, 1000)))
+    npt.assert_allclose(limits, [10, 1000])
+
+    limits = data_limits(p + scale_x_log10(limits=(1, None)))
+    npt.assert_allclose(limits, [1, 100])
+
+    limits = data_limits(p + scale_xy.scale_x_sqrt(limits=(None, 400)))
+    npt.assert_allclose(limits, [10, 400])
+
+    data = pd.DataFrame(
+        {"x": [datetime(2020, 1, 1), datetime(2020, 6, 1)], "y": [1, 2]}
+    )
+    p = (
+        ggplot(data, aes("x", "y"))
+        + geom_point()
+        + scale_x_datetime(limits=(None, datetime(2021, 1, 1)))
+    )
+    lower, upper = data_limits(p)
+    assert lower.replace(tzinfo=None) == datetime(2020, 1, 1)
+    assert upper.replace(tzinfo=None) == datetime(2021, 1, 1)
 
 
 def test_scale_continuous_limits_as_function():

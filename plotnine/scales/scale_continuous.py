@@ -191,12 +191,14 @@ class scale_continuous(
             # are not set or if any is None or NaN
             len(self.limits) == len(self._range.range)
         ):
+            # The range is trained on transformed data, so it is
+            # already in the same space as the limits.
             l1, l2 = self.limits
             r1, r2 = self._range.range
             if l1 is None:
-                l1 = self.transform([r1])[0]
+                l1 = r1
             if l2 is None:
-                l2 = self.transform([r2])[0]
+                l2 = r2
             return l1, l2
 
         return self.limits

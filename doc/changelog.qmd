@@ -188,6 +188,13 @@ title: Changelog
 
 ### Bug Fixes
 
+- On a transformed continuous scale (e.g.
+  [](:class:`~plotnine.scale_x_log10`) or
+  [](:class:`~plotnine.scale_x_datetime`)), a `None` in `limits` now falls
+  back to the range of the data. Previously the range was transformed a
+  second time, so `scale_x_log10(limits=(None, 1000))` on data from 10 to
+  100 set the lower limit to 1, and a datetime scale set it to 1970.
+
 - plotnine no longer passes `inplace=True` to the pandas `DataFrame`
   methods that pandas 3.2 deprecates it for (PDEP-8), so plots no longer emit
   `Pandas4Warning`.
