@@ -33,3 +33,16 @@ def test_lines():
     # through middle (approximately).
     assert p == "lines"
     assert p2 == "lines"
+
+
+def test_nonlinear_formula_is_curved():
+    # The quantile line of a formula that is not linear in x
+    # should follow the fitted curve, not join its end points.
+    x = np.linspace(-3, 3, 61)
+    df = pd.DataFrame({"x": x, "y": x**2})
+    p = ggplot(df, aes("x", "y")) + geom_quantile(
+        quantiles=[0.5], formula="y ~ x + I(x**2)"
+    )
+    out = p.layer_data()
+    assert len(out) == 100
+    np.testing.assert_allclose(out["y"], out["x"] ** 2, atol=1e-6)

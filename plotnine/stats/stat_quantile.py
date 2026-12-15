@@ -1,5 +1,6 @@
 from warnings import warn
 
+import numpy as np
 import pandas as pd
 
 from ..doctools import document
@@ -89,9 +90,11 @@ def quant_pred(q, data, params):
         eval_env=params.get("eval_env"),
     )
     reg_res = mod.fit(q=q, **params["method_args"])
+    # Predict along the whole range of x (100 points, as ggplot2 does),
+    # so that a formula that is not linear in x is drawn as a curve
     out = pd.DataFrame(
         {
-            "x": [data["x"].min(), data["x"].max()],
+            "x": np.linspace(data["x"].min(), data["x"].max(), 100),
             "quantile": q,
             "group": f"{data['group'].iloc[0]}-{q}",
         }
