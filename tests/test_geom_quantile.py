@@ -1,7 +1,9 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from plotnine import aes, geom_point, geom_quantile, ggplot
+from plotnine.exceptions import PlotnineWarning
 
 n = 200  # Should not be too big, affects the test duration
 random_state = np.random.RandomState(1234567890)
@@ -33,3 +35,15 @@ def test_lines():
     # through middle (approximately).
     assert p == "lines"
     assert p2 == "lines"
+
+
+def test_formula_none_warning_names_formula():
+    p = ggplot(data, aes(x="x", y="y")) + geom_quantile(formula=None)
+
+    with pytest.warns(PlotnineWarning) as record:
+        out = p.layer_data()
+
+    messages = [str(w.message) for w in record]
+    assert "Formula not specified, using 'y ~ x'" in messages
+    assert not any("{}" in m for m in messages)
+    assert set(out["quantile"]) == {0.25, 0.5, 0.75}

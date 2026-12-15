@@ -61,7 +61,10 @@ class stat_quantile(stat):
         params = self.params
         if params["formula"] is None:
             params["formula"] = "y ~ x"
-            warn("Formula not specified, using '{}'", PlotnineWarning)
+            warn(
+                f"Formula not specified, using '{params['formula']}'",
+                PlotnineWarning,
+            )
         else:
             params["eval_env"] = self.environment.to_patsy_env()
 
