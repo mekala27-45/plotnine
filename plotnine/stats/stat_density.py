@@ -108,6 +108,7 @@ class stat_density(stat):
 
     """
     REQUIRED_AES = {"x"}
+    NON_MISSING_AES = {"weight"}
     DEFAULT_PARAMS = {
         "geom": "density",
         "position": "stack",

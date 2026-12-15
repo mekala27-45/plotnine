@@ -256,6 +256,11 @@ title: Changelog
 
 - Fixed [](:class:`~plotnine.geom_smooth`) / [](:class:`~plotnine.stat_smooth`) when using a linear model via "lm" with weights for the model to do a weighted regression. This bug did not affect the formula API of the linear model. ({{< issue 1005 >}})
 
+- [](:class:`~plotnine.stat_density`) now removes rows with a missing `weight`
+  and warns about them, as [](:class:`~plotnine.stat_ydensity`) does.
+  Previously a single missing weight silently removed the whole group from
+  the plot.
+
 - Fixed rendering of SVGs in jupyter notebooks.
 
 - Fixed [](:class:`~plotnine.geom_legend`) to show an empty key for

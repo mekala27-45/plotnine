@@ -73,3 +73,22 @@ def test_bounds():
     )
 
     assert p == "bounds"
+
+
+def test_missing_weight_drops_row_not_group():
+    # A missing weight should remove only that row, with a warning,
+    # and not wipe out the density of the whole group
+    data = pd.DataFrame(
+        {"x": [1.0, 2, 3, 4, 5, 6], "w": [1, 2, np.nan, 1, 1, 1]}
+    )
+    p = ggplot(data, aes("x", weight="w")) + geom_density()
+
+    with pytest.warns(PlotnineWarning, match="Removed 1 rows"):
+        result = p.layer_data()
+
+    p_complete = ggplot(data.dropna(), aes("x", weight="w")) + geom_density()
+    expected = p_complete.layer_data()
+
+    assert len(result) == 1024
+    assert np.isfinite(result["density"]).all()
+    np.testing.assert_allclose(result["density"], expected["density"])
