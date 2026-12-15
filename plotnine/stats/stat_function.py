@@ -114,15 +114,18 @@ class stat_function(stat):
 
         x = np.linspace(range_x[0], range_x[1], n)
 
-        # continuous scale
+        # The function takes values in data space, but the computed
+        # x must stay in the (transformed) space of the scale.
         if isinstance(scales.x, scale_continuous):
-            x = scales.x.inverse(x)
+            x_data = scales.x.inverse(x)
+        else:
+            x_data = x
 
         # We know these can handle array_likes
         if isinstance(old_fun, (np.ufunc, np.vectorize)):
-            fx = fun(x)
+            fx = fun(x_data)
         else:
-            fx = [fun(val) for val in x]
+            fx = [fun(val) for val in x_data]
 
         new_data = pd.DataFrame({"x": x, "fx": fx})
         return new_data

@@ -2,7 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from plotnine import aes, arrow, ggplot, stat_function
+from plotnine import (
+    aes,
+    arrow,
+    ggplot,
+    scale_x_log10,
+    scale_x_sqrt,
+    stat_function,
+)
 from plotnine.exceptions import PlotnineError
 
 n = 10
@@ -56,3 +63,29 @@ def test_exceptions():
     with pytest.raises(PlotnineError):
         p = ggplot(data, aes("x"))
         (p + stat_function(fun=1)).show()
+
+
+def test_transformed_x_scale():
+    # The computed x values must be in the space of the scale and
+    # the function must be evaluated at the matching data values.
+    df = pd.DataFrame({"x": [1, 100]})
+    p = (
+        ggplot(df, aes("x"))
+        + stat_function(fun=np.log10, n=3)
+        + scale_x_log10()
+    )
+    data = p.build().layers[0].data
+    np.testing.assert_allclose(data["x"], [0, 1, 2])
+    np.testing.assert_allclose(data["y"], [0, 1, 2])
+
+
+def test_transformed_x_scale_sqrt():
+    df = pd.DataFrame({"x": [0, 16]})
+    p = (
+        ggplot(df, aes("x"))
+        + stat_function(fun=lambda x: x, n=5)
+        + scale_x_sqrt()
+    )
+    data = p.build().layers[0].data
+    np.testing.assert_allclose(data["x"], [0, 1, 2, 3, 4])
+    np.testing.assert_allclose(data["y"], [0, 1, 4, 9, 16])
