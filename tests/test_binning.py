@@ -1,5 +1,7 @@
 import numpy as np
+import pandas as pd
 
+from plotnine import aes, geom_histogram, ggplot
 from plotnine.scales import scale_x_continuous, scale_x_discrete
 from plotnine.stats.binning import (
     _adjust_breaks,
@@ -28,6 +30,30 @@ def test_breaks_from_bins():
 
     breaks = breaks_from_bins(limits, n, boundary=limits[0])
     assert list(breaks) == x
+
+
+def test_breaks_from_bins_limits_off_the_grid():
+    # The lower limit falls on a boundary of the bins that would
+    # be centered on multiples of the binwidth
+    limits = (0.5, 3.5)
+    breaks = breaks_from_bins(limits, 4)
+    assert len(breaks) - 1 == 4
+    assert list(breaks) == [0, 1, 2, 3, 4]
+
+    limits = (1, 7)
+    breaks = breaks_from_bins(limits, 4)
+    assert len(breaks) - 1 == 4
+    assert (breaks[1] + breaks[0]) / 2 == limits[0]
+    assert (breaks[-1] + breaks[-2]) / 2 == limits[1]
+
+
+def test_stat_bin_number_of_bins():
+    df = pd.DataFrame({"x": [1, 3, 3.5, 5, 7]})
+    p = ggplot(df, aes("x")) + geom_histogram(bins=4)
+    data = p.build().layers[0].data
+    assert len(data) == 4
+    assert list(data["x"]) == [1, 3, 5, 7]
+    assert list(data["count"]) == [1, 2, 1, 1]
 
 
 def test_breaks_from_binwidth():

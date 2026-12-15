@@ -125,6 +125,10 @@ def breaks_from_bins(
         boundary = x_range[1]
     else:
         binwidth = (x_range[1] - x_range[0]) / (bins - 1)
+        # Center the outer bins on the ends of the range so that
+        # there are exactly `bins` bins
+        if center is None and boundary is None:
+            boundary = x_range[0] - binwidth / 2
 
     return breaks_from_binwidth(x_range, binwidth, center, boundary)
 
