@@ -203,6 +203,11 @@ title: Changelog
   `date_labels` and `date_minor_breaks` arguments, which it previously
   ignored.
 
+- [](:class:`~plotnine.stat_smooth`) with `method="gls"` now accepts the
+  `sigma` argument of the GLS model in `method_args`. The arguments were
+  checked against the OLS model, so `sigma` raised "The following method
+  arguments could not be recognised". The formula API was not affected.
+
 - In a non-linear coordinate system (e.g. [](:class:`~plotnine.coord_trans`)),
   the closing edge of a polygon is now curved along with the rest of its
   boundary instead of being drawn as a straight chord.

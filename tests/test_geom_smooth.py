@@ -205,6 +205,27 @@ def test_sorts_by_x():
     assert p == "sorts_by_x"
 
 
+def test_gls_sigma():
+    # The variance of the last point is large so GLS should ignore it
+    data = pd.DataFrame(
+        {
+            "x": np.arange(10),
+            "y": [0, 1, 2, 3, 4, 5, 6, 7, 8, 30],
+        }
+    )
+    sigma = np.ones(10)
+    sigma[-1] = 1e6
+    p = ggplot(data, aes("x", "y")) + stat_smooth(
+        method="gls", method_args={"sigma": sigma}, se=False
+    )
+    out = p.layer_data()
+
+    X = sm.add_constant(data["x"])
+    model = sm.GLS(data["y"], X, sigma=sigma).fit()
+    expected = model.predict(sm.add_constant(out["x"]))
+    np.testing.assert_allclose(out["y"], expected)
+
+
 def test_legend_fill_ratio():
     p = (
         ggplot(linear_data, aes("x", color="x<0.5"))

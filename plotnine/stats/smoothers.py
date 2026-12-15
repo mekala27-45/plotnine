@@ -210,7 +210,7 @@ def gls(data, xseq, params) -> pd.DataFrame:
     Xseq = sm.add_constant(xseq)
 
     init_kwargs, fit_kwargs = separate_method_kwargs(
-        params["method_args"], sm.OLS, sm.OLS.fit
+        params["method_args"], sm.GLS, sm.GLS.fit
     )
     model = sm.GLS(data["y"], X, **init_kwargs)
     results = model.fit(**fit_kwargs)
