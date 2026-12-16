@@ -82,7 +82,10 @@ class position_dodge2(position_dodge):
         else:
 
             def _find_x_overlaps(gdf):
-                return pd.DataFrame({"n": find_x_overlaps(gdf)})
+                # The most elements that share one region along x
+                gdf = gdf.sort_values("xmin", kind="mergesort")
+                n = np.bincount(find_x_overlaps(gdf)).max()
+                return pd.DataFrame({"n": [n]})
 
             # interval geoms
             res = groupby_apply(data, "PANEL", _find_x_overlaps)

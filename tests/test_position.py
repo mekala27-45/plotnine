@@ -222,6 +222,61 @@ def test_dodge2_preserve_single_interval():
     assert p == "dodge2_preserve_single_interval"
 
 
+def _dodge2_single_rects(data):
+    p = ggplot(
+        data, aes(xmin="xmin", xmax="xmax", ymin=0, ymax="y", fill="g")
+    ) + geom_rect(position=position_dodge2(preserve="single", padding=0))
+    return p.layer_data().sort_values("group")
+
+
+def test_dodge2_preserve_single_interval_widths():
+    # Two rects share a region and two are alone. With preserve="single"
+    # each rect should take half the width, not a third.
+    data = pd.DataFrame(
+        {
+            "xmin": [1.0, 1.0, 3.0, 5.0],
+            "xmax": [2.0, 2.0, 4.0, 6.0],
+            "y": [1, 2, 3, 4],
+            "g": list("abcd"),
+        }
+    )
+    ld = _dodge2_single_rects(data)
+    widths = (ld["xmax"] - ld["xmin"]).to_numpy()
+    np.testing.assert_allclose(widths, [0.5, 0.5, 0.5, 0.5])
+    np.testing.assert_allclose(ld["xmin"], [1.0, 1.5, 3.25, 5.25])
+
+
+def test_dodge2_preserve_single_interval_unsorted():
+    # The count of rects that share a region does not depend on the
+    # order of the rows
+    data = pd.DataFrame(
+        {
+            "xmin": [3.0, 1.0, 1.0],
+            "xmax": [4.0, 2.0, 2.0],
+            "y": [1, 2, 3],
+            "g": list("abc"),
+        }
+    )
+    ld = _dodge2_single_rects(data)
+    widths = (ld["xmax"] - ld["xmin"]).to_numpy()
+    np.testing.assert_allclose(widths, [0.5, 0.5, 0.5])
+
+
+def test_dodge2_preserve_single_interval_no_overlap():
+    # Rects that do not overlap keep their full width
+    data = pd.DataFrame(
+        {
+            "xmin": [0.55, 1.55, 2.55],
+            "xmax": [1.45, 2.45, 3.45],
+            "y": [1, 2, 3],
+            "g": list("abc"),
+        }
+    )
+    ld = _dodge2_single_rects(data)
+    np.testing.assert_allclose(ld["xmin"], data["xmin"])
+    np.testing.assert_allclose(ld["xmax"], data["xmax"])
+
+
 def test_jitterdodge():
     data = pd.DataFrame(
         {
