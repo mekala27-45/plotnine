@@ -135,10 +135,19 @@ class coord_trans(coord):
         Compute the range and break information for the panel
         """
 
+        from plotnine.scales.scale_continuous import scale_continuous
+
         def get_scale_view(
             scale: ScaleX | ScaleY, limits: tuple[float, float], trans: trans
         ) -> scale_position_view:
-            coord_limits = trans.transform(limits) if limits else limits
+            # The limits are in data space. Like the scale limits, they
+            # should be in the space of the scale transform. The
+            # coordinate transform is applied when expanding them.
+            coord_limits = (
+                scale.transform(limits)
+                if limits and isinstance(scale, scale_continuous)
+                else limits
+            )
 
             expansion = scale.default_expansion(expand=self.expand)
             ranges = scale.expand_limits(

@@ -313,6 +313,11 @@ title: Changelog
   ggplot2. It used the `scipy.stats.mstats.mquantiles` defaults, which placed
   the line differently, most visibly for small samples.
 
+- [](:class:`~plotnine.coord_trans`) now applies its transform to `xlim` and
+  `ylim` only once. The limits were transformed twice, so the panel showed
+  the wrong range, e.g. `coord_trans(x="sqrt", xlim=(4, 9))` showed `x` from
+  2 to 3.
+
 ### Enhancements
 
 - The `factor` function available when evaluating expressions in

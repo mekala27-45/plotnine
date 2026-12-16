@@ -18,6 +18,7 @@ from plotnine import (
     geom_polygon,
     geom_ribbon,
     ggplot,
+    scale_x_log10,
     xlim,
 )
 from plotnine.coords.coord import munch_data
@@ -148,6 +149,55 @@ def test_coord_trans_stacked_bars_have_no_spikes():
     # munch subdivides into a triangular spike across the bar.
     p = ggplot(mtcars, aes("factor(cyl)", "mpg")) + geom_col() + coord_trans()
     assert p == "coord_trans_stacked_bars_have_no_spikes"
+
+
+class TestCoordTransLimits:
+    # The limits are given in data space and the coordinate transform
+    # should be applied to them only once.
+    data = pd.DataFrame({"x": [1, 4, 9, 16], "y": [1, 2, 3, 4]})
+
+    def _panel_x(self, p):
+        return p.build().layout.panel_params[0].x
+
+    def test_xlim(self):
+        p = (
+            ggplot(self.data, aes("x", "y"))
+            + geom_point()
+            + coord_trans(x="sqrt", xlim=(4, 9), expand=False)
+        )
+        x = self._panel_x(p)
+        assert x.range == pytest.approx((2, 3))
+        assert x.breaks[0] == pytest.approx(2)
+        assert x.breaks[-1] == pytest.approx(3)
+
+    def test_ylim_expanded(self):
+        p = (
+            ggplot(self.data, aes("y", "x"))
+            + geom_point()
+            + coord_trans(y="log10", ylim=(1, 100))
+        )
+        y = p.build().layout.panel_params[0].y
+        assert y.range == pytest.approx((-0.1, 2.1))
+
+    def test_xlim_with_scale_transform(self):
+        p = (
+            ggplot(self.data, aes("x", "y"))
+            + geom_point()
+            + scale_x_log10()
+            + coord_trans(x="sqrt", xlim=(4, 9), expand=False)
+        )
+        x = self._panel_x(p)
+        expected = np.sqrt(np.log10([4, 9]))
+        assert x.range == pytest.approx(tuple(expected))
+
+    def test_xlim_with_none(self):
+        p = (
+            ggplot(self.data, aes("x", "y"))
+            + geom_point()
+            + coord_trans(x="sqrt", xlim=(None, 9), expand=False)
+        )
+        x = self._panel_x(p)
+        assert x.range == pytest.approx((1, 3))
 
 
 def test_datetime_coord_limits():
