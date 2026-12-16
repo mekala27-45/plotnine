@@ -1,3 +1,5 @@
+from matplotlib.text import Text
+
 from plotnine import (
     aes,
     as_labeller,
@@ -111,3 +113,24 @@ def test_uneven_num_of_lines():
     # NOTE: The allocated space for the strip is still not yet
     # enough for the text
     assert p == "uneven_num_of_lines"
+
+
+def test_labeller_variable_maps_shared_value():
+    # Each variable specific function must only label the value of its
+    # own variable, even when another variable has the same value
+    from plotnine.iapi import strip_label_details
+
+    info = strip_label_details({"am": "1", "vs": "1"}, {"dimension": "cols"})
+
+    func = labeller(am=lambda s: f"am={s}")
+    assert func(info).variables == {"am": "am=1", "vs": "1"}
+
+    func = labeller(am=lambda s: f"am={s}", vs=lambda s: f"vs={s}")
+    assert func(info).variables == {"am": "am=1", "vs": "vs=1"}
+
+
+def test_labeller_variable_maps_shared_value_wrap():
+    p = g + facet_wrap(["am", "vs"], labeller=labeller(am=lambda s: f"am={s}"))
+    fig = p.draw()
+    texts = {t.get_text() for t in fig.findobj(Text)}
+    assert {"am=0\n0", "am=0\n1", "am=1\n0", "am=1\n1"} <= texts

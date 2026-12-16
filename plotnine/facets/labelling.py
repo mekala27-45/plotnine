@@ -215,17 +215,14 @@ class labeller:
         else:
             result = self.cols_labeller(label_info)
 
-        # Make dict_labeler for the  variable specific labelers
-        # do the label and merge
-        if variable_maps:
-            d = {
-                value: variable_maps[var]
-                for var, value in label_info.variables.items()
-                if var in variable_maps
-            }
-            func = _as_strip_labelling_func(d)
-            result2 = func(label_info)
-            result.variables.update(result2.variables)
+        # Apply each variable specific labeller to the value of its
+        # own variable only. Different variables can have the same
+        # value, so the labellers must not be looked up by value.
+        for var, target in variable_maps.items():
+            value = label_info.variables[var]
+            result.variables[var] = (
+                target(value) if callable(target) else target
+            )
 
         if not self.multi_line:
             result = result.collapse()
