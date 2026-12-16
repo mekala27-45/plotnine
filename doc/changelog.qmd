@@ -313,6 +313,11 @@ title: Changelog
   ggplot2. It used the `scipy.stats.mstats.mquantiles` defaults, which placed
   the line differently, most visibly for small samples.
 
+- [](:class:`~plotnine.stat_qq`) and [](:class:`~plotnine.stat_qq_line`) now
+  accept a distribution object with a `ppf` method, such as `scipy.stats.t`
+  or a frozen `scipy.stats.t(5)`, as documented. Previously only the name of
+  a distribution worked and an object raised a `ValueError`.
+
 ### Enhancements
 
 - The `factor` function available when evaluating expressions in

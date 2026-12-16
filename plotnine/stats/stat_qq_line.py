@@ -6,7 +6,7 @@ import pandas as pd
 from ..doctools import document
 from ..exceptions import PlotnineError
 from .stat import stat
-from .stat_qq import theoretical_qq
+from .stat_qq import get_qq_distribution, theoretical_qq
 
 if TYPE_CHECKING:
     from plotnine.typing import FloatArray
@@ -71,8 +71,6 @@ class stat_qq_line(stat):
             )
 
     def compute_group(self, data, scales):
-        from .distributions import get_continuous_distribution
-
         line_p = self.params["line_p"]
         dparams = self.params["dparams"]
 
@@ -88,7 +86,7 @@ class stat_qq_line(stat):
         )
 
         # Compute slope & intercept of the line through the quantiles
-        cdist = get_continuous_distribution(self.params["distribution"])
+        cdist = get_qq_distribution(self.params["distribution"])
         x_coords = cdist.ppf(line_p, **dparams)
         # Linear interpolation (R's quantile type 7), as used by ggplot2
         y_coords = np.quantile(sample, line_p)

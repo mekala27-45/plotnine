@@ -99,8 +99,6 @@ def theoretical_qq(
     """
     from scipy.stats.mstats import plotting_positions
 
-    from .distributions import get_continuous_distribution
-
     if quantiles is None:
         quantiles = plotting_positions(x, alpha, beta)
     elif len(quantiles) != len(x):
@@ -109,5 +107,22 @@ def theoretical_qq(
             "the number of sample values."
         )
 
-    cdist = get_continuous_distribution(distribution)
+    cdist = get_qq_distribution(distribution)
     return cdist.ppf(np.asarray(quantiles), **distribution_params)
+
+
+def get_qq_distribution(distribution: Any) -> Any:
+    """
+    Get the distribution to use for a quantile-quantile plot
+
+    Parameters
+    ----------
+    distribution :
+        Name of a continuous distribution in scipy.stats or an
+        object with a `ppf` method.
+    """
+    from .distributions import get_continuous_distribution
+
+    if not isinstance(distribution, str) and hasattr(distribution, "ppf"):
+        return distribution
+    return get_continuous_distribution(distribution)
