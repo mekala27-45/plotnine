@@ -51,3 +51,24 @@ def test_uneven_breaks_width():
     out = p.build().layers[0].data
     assert out["xmin"].tolist() == [0, 2, 10]
     assert out["xmax"].tolist() == [2, 10, 14]
+
+
+def test_breaks_as_list():
+    # breaks given as a plain list must work like an array
+    p = ggplot(data, aes("xc", "y")) + stat_summary_bin(
+        breaks=[0, 2, 10, 14], fun_y=np.mean, geom="col"
+    )
+    out = p.build().layers[0].data
+    assert out["xmin"].tolist() == [0, 2, 10]
+    assert out["xmax"].tolist() == [2, 10, 14]
+
+
+def test_breaks_do_not_cover_data():
+    # Values outside the breaks are left out of the summary
+    p = ggplot(data, aes("xc", "y")) + stat_summary_bin(
+        breaks=np.array([0, 2, 6]), fun_y=np.mean, geom="point"
+    )
+    out = p.build().layers[0].data
+    assert out["bin"].tolist() == [1, 2]
+    assert out["x"].tolist() == [1, 4]
+    assert out["y"].tolist() == pytest.approx([2, 3])

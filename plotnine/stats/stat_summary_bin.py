@@ -139,13 +139,17 @@ class stat_summary_bin(stat):
             self.params["fun_args"],
         )
 
-        breaks = fuzzybreaks(scales.x, breaks, boundary, binwidth, bins)
+        breaks = np.asarray(
+            fuzzybreaks(scales.x, breaks, boundary, binwidth, bins)
+        )
         data["bin"] = pd.cut(
             data["x"],
             bins=breaks,  # pyright: ignore
             labels=False,
             include_lowest=True,
         )
+        # Values outside the breaks do not fall into any bin
+        data = data[data["bin"].notna()]
 
         def func_wrapper(data: pd.DataFrame) -> pd.DataFrame:
             """
@@ -158,13 +162,13 @@ class stat_summary_bin(stat):
         # This is a plyr::ddply
         out = groupby_apply(data, "bin", func_wrapper)
         centers = (breaks[:-1] + breaks[1:]) * 0.5
-        bin = cast("IntArray", out["bin"].to_numpy())
+        bin = cast("IntArray", out["bin"].to_numpy().astype(int))
         bin_centers = centers[bin]
         out["x"] = bin_centers
         if isinstance(scales.x, scale_discrete):
             out["width"] = 0.9
         else:
             out["width"] = np.diff(breaks)[bin]
-        out["bin"] += 1
+        out["bin"] = bin + 1
 
         return out
