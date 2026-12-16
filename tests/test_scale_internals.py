@@ -271,6 +271,26 @@ def test_size_palette():
     s.palette(frac**2)
 
 
+def test_size_area_proportional_to_value():
+    # The area is proportional to the value, so 0 has size 0 and the
+    # smallest value in the data does not.
+    s = scale_size_area(max_size=6)
+    s.train(np.array([1, 2, 5, 10]))
+    result = s.map(np.array([0, 1, 2, 5, 10]))
+    npt.assert_allclose(result, 6 * np.sqrt([0, 0.1, 0.2, 0.5, 1]))
+
+
+def test_size_area_in_plot():
+    df = pd.DataFrame({"x": [1, 2, 3], "s": [2, 4, 8]})
+    p = (
+        ggplot(df, aes("x", "x", size="s"))
+        + geom_point()
+        + scale_size_area(max_size=10)
+    )
+    size = p.layer_data()["size"].to_numpy()
+    npt.assert_allclose(size, 10 * np.sqrt([0.25, 0.5, 1]))
+
+
 def test_size_datetime_arguments():
     # Every initialisation-only argument is checked, not just `range`. They
     # reach the scale by position, so one of them landing in the wrong

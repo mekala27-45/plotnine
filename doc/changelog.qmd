@@ -203,6 +203,10 @@ title: Changelog
   `date_labels` and `date_minor_breaks` arguments, which it previously
   ignored.
 
+- [](:class:`~plotnine.scale_size_area`) now makes the area of a point
+  proportional to its value, so that 0 maps to size 0. It used the default
+  rescaler, which mapped the smallest value in the data to size 0.
+
 - In a non-linear coordinate system (e.g. [](:class:`~plotnine.coord_trans`)),
   the closing edge of a polygon is now curved along with the rest of its
   boundary instead of being drawn as a straight chord.

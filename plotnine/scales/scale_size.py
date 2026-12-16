@@ -138,7 +138,7 @@ class scale_size_area(scale_continuous[OptionalLegend]):
     """
 
     _: KW_ONLY
-    rescaler = rescale_max
+    rescaler: PRescale = rescale_max
     guide: OptionalLegend = "legend"
 
     def __post_init__(self, max_size):
